@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useChat, type SuggestedQuestion } from '@/contexts/ChatContext';
 import { generateDynamicQuestions } from '@/lib/dynamicQuestionGenerator';
+import { CHAT_ENABLED } from '@/lib/features';
 
 interface TimelineItem {
   id: string;
@@ -152,6 +153,7 @@ const TimelineNode: React.FC<{
         }`}>
           
           {/* AI Assistant Badge - Floating */}
+          {CHAT_ENABLED && (
           <div className="absolute -top-3 right-4 flex items-center gap-2">
             <button
               onClick={(e) => {
@@ -165,6 +167,7 @@ const TimelineNode: React.FC<{
               <span className="text-xs font-semibold whitespace-nowrap">Ask AI</span>
             </button>
           </div>
+          )}
 
           {/* Header */}
           <div 
@@ -280,12 +283,14 @@ const TimelineEnhanced: React.FC = () => {
         <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
           Professional Journey
         </h2>
+        {CHAT_ENABLED && (
         <div className="flex items-center justify-center gap-2 text-gray-600 dark:text-gray-400 mb-4">
           <Sparkles size={18} className="text-purple-500 animate-pulse" />
           <p className="text-base">
             Click <span className="font-semibold text-purple-600 dark:text-purple-400">"Ask AI"</span> on any experience to learn more with smart context-aware questions
           </p>
         </div>
+        )}
         
         {/* Legend and Controls */}
         <div className="flex flex-col items-center gap-4 mb-6">

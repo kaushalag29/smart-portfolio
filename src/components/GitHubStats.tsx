@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { githubService } from '@/lib/github';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Book, Star, Users, UserPlus } from 'lucide-react';
-import type { RestEndpointMethodTypes } from '@octokit/plugin-rest-endpoint-methods';
-
-type GitHubRepo = RestEndpointMethodTypes["repos"]["listForUser"]["response"]["data"][0];
+interface GitHubRepo {
+  name: string;
+  stargazers_count?: number;
+  language?: string | null;
+}
 
 interface RepoData {
   name: string;
@@ -44,18 +45,19 @@ const GitHubStats: React.FC = () => {
   useEffect(() => {
     const fetchGitHubData = async () => {
       try {
-        const userResponse = await githubService.getUserData('kaushalag29');
-        setUserData(userResponse.data as UserData);
+        const res = await fetch('/api/github/profile');
+        if (!res.ok) throw new Error(`GitHub API route responded ${res.status}`);
+        const { user, repos: repoList }: { user: UserData; repos: GitHubRepo[] } = await res.json();
+        setUserData(user);
 
-        const reposResponse = await githubService.getRepositories('kaushalag29', { per_page: 100 });
-        setRepos(reposResponse.data.map((repo: GitHubRepo): RepoData => ({
+        setRepos(repoList.map((repo: GitHubRepo): RepoData => ({
           name: repo.name,
           stargazers_count: repo.stargazers_count ?? 0,
           language: repo.language ?? ''
         })));
 
         const languageCounts: { [key: string]: number } = {};
-        reposResponse.data.forEach((repo: GitHubRepo) => {
+        repoList.forEach((repo: GitHubRepo) => {
           if (repo.language) {
             languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1;
           }

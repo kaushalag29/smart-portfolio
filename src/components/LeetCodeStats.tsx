@@ -5,7 +5,6 @@ import { Trophy, Target, TrendingUp, Award, Code, CheckCircle } from 'lucide-rea
 
 interface LeetCodeStats {
   status: string;
-  message: string;
   totalSolved: number;
   totalQuestions: number;
   easySolved: number;
@@ -18,7 +17,6 @@ interface LeetCodeStats {
   ranking: number;
   contributionPoints: number;
   reputation: number;
-  submissionCalendar: Record<string, number>;
 }
 
 type LeetCodeStatsProps = {
@@ -33,7 +31,7 @@ const LeetCodeStats: React.FC<LeetCodeStatsProps> = ({ compact = false }) => {
   useEffect(() => {
     const fetchLeetCodeStats = async () => {
       try {
-        const response = await fetch('https://leetcode-stats-api.herokuapp.com/kaushalag29');
+        const response = await fetch('/api/leetcode');
         if (!response.ok) {
           throw new Error('Failed to fetch LeetCode stats');
         }

@@ -9,19 +9,19 @@ class GitHubService {
   private static instance: GitHubService;
   public readonly octokit: Octokit;
   private cache: Map<string, { data: any; timestamp: number }> = new Map();
-  private readonly CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+  private readonly CACHE_DURATION = 60 * 60 * 1000; // 1 hour
   private readonly MAX_RETRIES = 3;
   private readonly RETRY_DELAY = 1000; // 1 second
 
   private constructor() {
-    const token = process.env.NEXT_PUBLIC_GITHUB_TOKEN;
+    // Server-only token (no NEXT_PUBLIC_ prefix), so it is never sent to the browser.
+    // Without it, GitHub's unauthenticated limit applies (60 requests/hour),
+    // which the response caching in the API routes keeps well under.
+    const token = process.env.GITHUB_TOKEN;
     if (!token) {
-      console.error('GitHub token is not set in environment variables');
-      throw new Error('GitHub token is not set in environment variables');
+      console.warn('GITHUB_TOKEN is not set; using unauthenticated GitHub API calls');
     }
-    this.octokit = new Octokit({
-      auth: token,
-    });
+    this.octokit = new Octokit(token ? { auth: token } : {});
   }
 
   public static getInstance(): GitHubService {

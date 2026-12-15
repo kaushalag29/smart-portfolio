@@ -1,16 +1,23 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { githubService } from '@/lib/github';
 import { GithubIcon, ExternalLink, Loader } from 'lucide-react';
 import { 
   SiNextdotjs, SiOpenai, SiReact, SiTypescript, 
   SiTailwindcss, SiNodedotjs, SiMongodb,
   SiLaravel, SiPhp, SiMysql, SiDocker
 } from 'react-icons/si';
-import type { RestEndpointMethodTypes } from '@octokit/plugin-rest-endpoint-methods';
-
-type GitHubRepo = RestEndpointMethodTypes["repos"]["listForUser"]["response"]["data"][0];
+interface GitHubRepo {
+  id: number;
+  name: string;
+  description: string | null;
+  html_url: string;
+  homepage?: string | null;
+  topics?: string[];
+  stargazers_count?: number;
+  forks_count?: number;
+  updated_at?: string | null;
+}
 
 const techIcons: { [key: string]: React.ReactNode } = {
   'Next.js': <SiNextdotjs className="w-4 h-4" />,
@@ -34,11 +41,9 @@ const FeaturedProjects: React.FC = () => {
   const fetchProjects = useCallback(async () => {
     setLoading(true);
     try {
-      const username = 'kaushalag29';
-      const { data: repos } = await githubService.getRepositories(username, {
-        per_page: 100,
-        type: 'owner'
-      });
+      const res = await fetch('/api/github/profile');
+      if (!res.ok) throw new Error(`GitHub API route responded ${res.status}`);
+      const { repos }: { repos: GitHubRepo[] } = await res.json();
 
       // Sort by stars and update date
       const sortedRepos = repos.sort((a, b) => {

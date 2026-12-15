@@ -1,9 +1,9 @@
 {
   "personalInfo": {
     "name": "Kaushal Kumar Agarwal",
-    "title": "AI/ML Engineer | MCS @ Rice University",
+    "title": "Software Development Engineer @ AWS | Backend, Cloud & Applied AI",
     "email": "ka62@alumni.rice.edu",
-    "location": "Houston, TX, USA",
+    "location": "Seattle, WA, USA",
     "github": "https://github.com/kaushalag29",
     "linkedin": "https://www.linkedin.com/in/kaushal-kumar-agarwal-976854166/",
     "website": "",
@@ -13,10 +13,10 @@
   "experience": [
     {
       "company": "Amazon Web Services",
-      "position": "Software Dev Engineer",
+      "position": "Software Development Engineer",
       "startDate": "Oct 2025",
       "endDate": "Present",
-      "description": "Software Development Engineer in the AWS IoT Greengrass team, contributing to edge computing and IoT platform solutions that enable customers to run AWS services and custom logic on edge devices. Leveraging comprehensive AI/ML expertise and distributed systems knowledge to enhance edge computing capabilities and IoT device management solutions at global scale.",
+      "description": "• Pioneered a message broker for on-demand S3 uploads of next-gen Just Walk Out camera video via per-store SQS queues, cutting per-request cost 60% vs. IoT MQTT; DynamoDB conditional writes to tackle race condition\n• Overhauled edge storage for multi-modal store cameras, replacing one pool of fixed 64 KB segments with per-stream-type pools sized from production chunk-size analysis, reducing wasted on-device storage for sensor data by 85%\n• Established a RAG knowledge base over 60+ code packages, specs and runbooks, scored by an LLM-as-judge framework and served to AI agents via MCP; added a code-review agent that flags ~50 blocking issues/month at 75% precision",
       "companyUrl": "https://aws.amazon.com/",
       "location": "Seattle, WA"
     },

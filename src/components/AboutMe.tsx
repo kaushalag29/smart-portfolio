@@ -164,7 +164,7 @@ const AboutMe: React.FC = () => {
                   Kaushal Kumar Agarwal
                 </h1>
                 <h2 className="text-md font-semibold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-purple-400 dark:to-blue-600 mb-2">
-                  AWS Certified | Software Engineer × AI/ML Innovator
+                  Software Development Engineer @ AWS | Backend, Cloud &amp; Applied AI
                 </h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">@kaushalag29</p>
               </div>
@@ -172,7 +172,7 @@ const AboutMe: React.FC = () => {
               <div className="flex-1 bg-gray-50 dark:bg-[#1E2330] rounded-lg p-4 mb-2 mt-2">
                 <div className="space-y-2.5">
                   <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                    I'm Kaushal Agarwal, an AWS Certified Software & AI/ML Engineer with 3+ years of experience designing and building intelligent, scalable systems that power real-world applications. My work spans cloud-native platforms, distributed systems, and modern AI/ML workflows, where I love bridging the gap between software engineering rigor and cutting-edge machine learning innovation.
+                    I'm Kaushal Agarwal, an AWS Certified Software & AI/ML Engineer with 4+ years of experience designing and building intelligent, scalable systems that power real-world applications. My work spans cloud-native platforms, distributed systems, and modern AI/ML workflows, where I love bridging the gap between software engineering rigor and cutting-edge machine learning innovation.
                   </p>
                   <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                     I hold a Master's in Computer Science (Data Science & Machine Learning specialization) from Rice University and a B.E. in Computer Science from BIT Mesra. Over the years, I've built solutions ranging from serverless data platforms and blockchain applications to agentic RAG systems and generative AI pipelines.
