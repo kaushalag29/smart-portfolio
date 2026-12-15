@@ -4,7 +4,7 @@ This project is a modern portfolio website built with Next.js 15, featuring AI-p
 
 ## Key Features
 
-- **AI-powered Chatbot**: Interactive portfolio exploration using LangChain and Google Gemini AI, with vector search capabilities through Supabase pgvector
+- **AI-powered Chatbot**: Interactive portfolio exploration using LangChain and OpenRouter models, with vector search capabilities through Supabase pgvector
 - **Tech Stack Architecture Visualization**: Interactive drag-and-drop interface to design and validate technology stacks with AI feedback
 - **GitHub Integration**: Dynamic GitHub statistics, featured projects, and contribution graphs
 - **Responsive Design**: Fully responsive UI with dark/light mode support using Tailwind CSS and NextUI components
@@ -19,7 +19,7 @@ This project is a modern portfolio website built with Next.js 15, featuring AI-p
 - **Database**: Supabase with pgvector for vector embeddings
 - **AI/ML**: 
   - LangChain for chat functionality
-  - Google Gemini AI for embeddings and chat completions
+  - OpenRouter: Claude Haiku 5.5 for answers (DeepSeek V4.1 Flash fallback), text-embedding-3-small for embeddings
   - ReactFlow for tech stack visualization
 - **GitHub API**: Octokit for repository and contribution data
 - **UI Components**: 
@@ -59,29 +59,37 @@ This project is a modern portfolio website built with Next.js 15, featuring AI-p
    yarn install
    ```
 3. **Environment Setup**
-   Create a `.env.local` file in the root directory with the following variables:
+   Create a `.env.local` file in the root directory with the following variables. All of them are server-only: never prefix them with `NEXT_PUBLIC_`.
    ```env
-   # Google AI API Key for Gemini models
-   # Get your API key from: https://makersuite.google.com/app/apikey
-   GOOGLE_API_KEY=your_google_api_key
+   # OpenRouter: one key for chat answers and embeddings (https://openrouter.ai/settings/keys).
+   # Set a credit limit on the key; it is the hard spending cap for the public chatbot.
+   OPENROUTER_API_KEY=your_openrouter_key
+   # Optional model overrides (defaults shown)
+   # OPENROUTER_CHAT_MODEL=anthropic/claude-haiku-5.5
+   # OPENROUTER_FALLBACK_MODEL=deepseek/deepseek-v4.1-flash
+   # OPENROUTER_EMBEDDING_MODEL=openai/text-embedding-3-small   # changing it requires a full re-index
 
    # Supabase
    SUPABASE_URL=your_supabase_url
-   SUPABASE_ANON_KEY=your_supabase_anon_key
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_...          # read-only (row-level security)
+   SUPABASE_SECRET_KEY=sb_secret_...                    # ingestion script only; never add it to Vercel
 
-   # GitHub
-   NEXT_PUBLIC_GITHUB_TOKEN=your_github_token
+   # GitHub (server-only, used by /api/github/profile)
+   GITHUB_TOKEN=your_fine_grained_read_only_token
 
-   # Optional: Add any other API keys needed for additional features
+   # Secret salt for anonymous visitor hashes in the chat rate limiter (any long random string,
+   # e.g. `openssl rand -hex 32`)
+   RATE_LIMIT_SALT=your_random_string
+
+   # Show the AI chat (hidden unless set to true)
+   NEXT_PUBLIC_CHAT_ENABLED=true
    ```
 4. **Database Setup**
-   Run the following SQL in your Supabase SQL editor to set up vector search for Google Gemini embeddings:
+   Run the following SQL in your Supabase SQL editor:
    ```sql
-   -- Enable the pgvector extension
    create extension if not exists vector;
 
-   -- Create documents table for vector storage
-   -- Note: Google Gemini gemini-embedding-001 uses 3072 dimensions by default
+   -- 1536 dimensions = openai/text-embedding-3-small
    create table if not exists documents (
      id bigserial primary key,
      content text,
@@ -89,60 +97,39 @@ This project is a modern portfolio website built with Next.js 15, featuring AI-p
      embedding vector(1536)
    );
 
-   -- Create the matching function
    create or replace function match_documents(
      query_embedding vector(1536),
      filter jsonb default '{}'::jsonb,
      match_count int default 10
-   ) returns table (
-     id bigint,
-     content text,
-     metadata jsonb,
-     similarity float
-   )
+   ) returns table (id bigint, content text, metadata jsonb, similarity float)
    language plpgsql
+   set search_path = public
    as $$
    begin
      return query
-     select
-       id,
-       content,
-       metadata,
-       1 - (documents.embedding <=> query_embedding) as similarity
+     select documents.id, documents.content, documents.metadata,
+            1 - (documents.embedding <=> query_embedding) as similarity
      from documents
-     where metadata @> filter
+     where documents.metadata @> filter
      order by documents.embedding <=> query_embedding
      limit match_count;
    end;
    $$;
 
-   -- Create index for better performance
-   -- Note: ivfflat index has 2000 dimension limit, so we use HNSW
-   CREATE INDEX CONCURRENTLY documents_embedding_hnsw_idx 
-   ON documents USING hnsw (embedding vector_cosine_ops);
+   -- Row-level security: the website (publishable key = anon role) can only read
+   alter table documents enable row level security;
+   create policy "public read" on documents for select to anon, authenticated using (true);
+   revoke insert, update, delete on documents from anon, authenticated;
    ```
-   
-   **Important: Index Limitations**
-   - Google Gemini uses **3072 dimensions** by default
-   - pgvector's `ivfflat` index has a **2000 dimension limit**  
-   - **Solution**: Use `HNSW` index which supports higher dimensions
-   - If HNSW is not available, the table will work without index (slower for large datasets)
-   
-   **If you're migrating from OpenAI embeddings**, you'll need to drop and recreate the table:
-   ```sql
-   -- Drop existing table and function (if migrating from OpenAI)
-   drop function if exists match_documents;
-   drop table if exists documents;
-   
-   -- Then run the above SQL to create the new table with correct dimensions
-   ```
+   With a few hundred rows no vector index is needed: an exact scan is fast. Add an HNSW index (`using hnsw (embedding vector_cosine_ops)`) if the table grows to many thousands of rows.
 
 5. **Generate Embeddings**
-   After setting up the database, generate the embeddings from your portfolio data:
    ```bash
-   npm run generate
+   npm run generate -- --dry-run   # show what would be indexed, write nothing
+   npm run generate                # index (unchanged documents reuse their embeddings)
+   npm run test-embedding          # read-only search check against the live index
    ```
-   This will process your resume data and create vector embeddings using Google Gemini.
+   The script inserts the new set first and deletes the old rows only after every insert succeeds, so a failed run never leaves the chatbot empty.
 
 6. **Development Server**
    ```bash

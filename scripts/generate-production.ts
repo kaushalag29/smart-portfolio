@@ -3,7 +3,9 @@ dotenv.config({ path: ".env.local" });
 
 import { Document } from "langchain/document";
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
-import { getEmbeddingsCollection, getVectorStore } from "../src/lib/supabase";
+import { getAdminClient, DOCUMENTS_TABLE } from "../src/lib/supabase";
+import { getEmbeddings, EMBEDDING_MODEL, EMBEDDING_DIMENSIONS } from "../src/lib/ai";
+import { createHash, randomUUID } from "crypto";
 import fs from "fs";
 
 /**
@@ -554,6 +556,104 @@ function createEducationDocument(edu: any, index: number): Document {
 // MAIN PRODUCTION INDEXING FUNCTION
 // ============================================================
 
+// ============================================================
+// SAFE, INCREMENTAL INDEXING
+// ============================================================
+// 1. Each document gets a content hash (model + text + metadata). Documents
+//    whose hash is already in the table reuse their stored embedding, so a
+//    re-run only pays to embed what changed.
+// 2. The new set is inserted next to the old rows, tagged with a run id.
+// 3. Only after every insert succeeds are the old rows deleted. If anything
+//    fails, the new rows are removed and the old index keeps working.
+
+type ExistingRow = { id: number; embedding: number[] | null; hash: string | null };
+
+function contentHash(doc: Document): string {
+  const { run_id, content_hash, ...meta } = doc.metadata as Record<string, unknown>;
+  return createHash("sha256")
+    .update(EMBEDDING_MODEL)
+    .update("\u0000")
+    .update(doc.pageContent)
+    .update("\u0000")
+    .update(JSON.stringify(meta))
+    .digest("hex");
+}
+
+async function fetchExistingRows(): Promise<ExistingRow[]> {
+  const client = getAdminClient();
+  const rows: ExistingRow[] = [];
+  const PAGE = 500;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await client
+      .from(DOCUMENTS_TABLE)
+      .select("id, embedding, hash:metadata->>content_hash")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`Reading existing rows failed: ${error.message}`);
+    for (const row of data ?? []) {
+      const raw = (row as any).embedding;
+      const embedding = typeof raw === "string" ? JSON.parse(raw) : raw;
+      rows.push({ id: (row as any).id, embedding, hash: (row as any).hash ?? null });
+    }
+    if (!data || data.length < PAGE) break;
+  }
+  return rows;
+}
+
+async function deleteIds(ids: number[]) {
+  const client = getAdminClient();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await client.from(DOCUMENTS_TABLE).delete().in("id", ids.slice(i, i + 200));
+    if (error) throw new Error(`Deleting rows failed: ${error.message}`);
+  }
+}
+
+async function indexDocuments(docs: Document[]) {
+  const client = getAdminClient();
+  const runId = randomUUID();
+
+  const existing = await fetchExistingRows();
+  const reusable = new Map<string, number[]>();
+  for (const row of existing) {
+    if (row.hash && row.embedding?.length === EMBEDDING_DIMENSIONS) reusable.set(row.hash, row.embedding);
+  }
+
+  const hashes = docs.map(contentHash);
+  const toEmbed = docs.map((d, i) => ({ i, text: d.pageContent })).filter(({ i }) => !reusable.has(hashes[i]));
+  console.log(`   ♻️  Reusing ${docs.length - toEmbed.length} unchanged embeddings`);
+  console.log(`   🧮 Embedding ${toEmbed.length} new or changed documents with ${EMBEDDING_MODEL}`);
+
+  const vectors = await getEmbeddings().embedDocuments(toEmbed.map((t) => t.text));
+  if (vectors.length !== toEmbed.length) {
+    throw new Error(`Expected ${toEmbed.length} embeddings, got ${vectors.length}`);
+  }
+  const embeddingFor = new Map<number, number[]>();
+  toEmbed.forEach(({ i }, k) => embeddingFor.set(i, vectors[k]));
+
+  const rows = docs.map((d, i) => ({
+    content: d.pageContent,
+    metadata: { ...d.metadata, content_hash: hashes[i], run_id: runId, embedding_model: EMBEDDING_MODEL },
+    embedding: embeddingFor.get(i) ?? reusable.get(hashes[i]),
+  }));
+
+  const insertedIds: number[] = [];
+  try {
+    for (let i = 0; i < rows.length; i += 100) {
+      const { data, error } = await client.from(DOCUMENTS_TABLE).insert(rows.slice(i, i + 100)).select("id");
+      if (error) throw new Error(`Insert failed: ${error.message}`);
+      insertedIds.push(...(data ?? []).map((r: any) => r.id));
+    }
+  } catch (err) {
+    console.error("❌ Indexing failed; removing this run's partial rows. The previous index is unchanged.");
+    await deleteIds(insertedIds);
+    throw err;
+  }
+
+  // Swap: the new set is complete, so remove every older row.
+  await deleteIds(existing.map((r) => r.id));
+  console.log(`   ✅ Inserted ${insertedIds.length} rows (run ${runId}), removed ${existing.length} old rows`);
+}
+
 async function generateProductionEmbeddings() {
   try {
     console.log("\n" + "=".repeat(100));
@@ -561,16 +661,7 @@ async function generateProductionEmbeddings() {
     console.log("   Designed for comprehensive recruiter Q&A");
     console.log("=".repeat(100) + "\n");
     
-    const vectorStore = await getVectorStore();
-    
-    // Clear existing documents
-    console.log("🗑️  Clearing existing documents...");
-    const { error } = await (await getEmbeddingsCollection()).delete().neq('id', 0);
-    if (error) {
-      console.error('❌ Error clearing documents:', error);
-      return;
-    }
-    console.log("✅ Existing documents cleared\n");
+    const dryRun = process.argv.includes("--dry-run");
 
     const documents: Document[] = [];
 
@@ -735,10 +826,14 @@ async function generateProductionEmbeddings() {
     console.log(`   • Narrative Chunks: ${finalDocs.filter(d => d.metadata.type === 'narrative').length}`);
     console.log("\n");
     
-    console.log("🔄 Adding documents to vector store (this may take 10-15 minutes)...\n");
+    console.log("🔄 Indexing documents (insert new set, then remove old rows)...\n");
     const startTime = Date.now();
     
-    await vectorStore.addDocuments(finalDocs);
+    if (dryRun) {
+      console.log("🧪 Dry run: nothing written. Remove --dry-run to index.\n");
+      return;
+    }
+    await indexDocuments(finalDocs);
     
     const endTime = Date.now();
     const duration = ((endTime - startTime) / 1000).toFixed(2);
@@ -761,4 +856,7 @@ async function generateProductionEmbeddings() {
   }
 }
 
-generateProductionEmbeddings().catch(console.error);
+generateProductionEmbeddings().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

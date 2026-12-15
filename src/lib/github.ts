@@ -101,17 +101,6 @@ class GitHubService {
     this.setCache(cacheKey, data);
     return data;
   }
-
-  async isTokenValid(): Promise<boolean> {
-    try {
-      const response = await this.octokit.users.getAuthenticated();
-      console.log('GitHub Authentication Success:', response.data.login);
-      return true;
-    } catch (error) {
-      console.error('GitHub token validation error:', error);
-      return false;
-    }
-  }
 }
 
 export const githubService = GitHubService.getInstance();

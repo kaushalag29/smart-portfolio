@@ -3,7 +3,7 @@
       "basicInformation": {
         "fullName": "Kaushal Kumar Agarwal",
         "currentTitle": "Software Development Engineer",
-        "currentCompany": "Amazon Web Services (AWS IoT Greengrass)",
+        "currentCompany": "Amazon Web Services",
         "currentLocation": "Seattle, WA, USA",
         "homeLocation": "Originally from Jamshedpur, India",
         "age": "Mid-twenties professional",
@@ -18,7 +18,7 @@
       },
       "professionalIdentity": {
         "primaryRole": "Software Development Engineer specializing in AI/ML and Cloud Platforms",
-        "professionalSummary": "Experienced Software Engineer with comprehensive expertise across backend systems, AI/ML platforms, cloud infrastructure, and distributed systems. Currently contributing to AWS IoT Greengrass platform development, with proven track record of building scalable APIs, intelligent retrieval systems, and serverless data platforms. Strong technical foundation in Python, Java, C#, AWS ecosystem, Apache Spark, Docker/Kubernetes, and modern development frameworks.",
+        "professionalSummary": "Experienced Software Engineer with comprehensive expertise across backend systems, AI/ML platforms, cloud infrastructure, and distributed systems. Currently building edge video storage and streaming for Amazon Just Walk Out store cameras at AWS, with proven track record of building scalable APIs, intelligent retrieval systems, and serverless data platforms. Strong technical foundation in Python, Java, C#, AWS ecosystem, Apache Spark, Docker/Kubernetes, and modern development frameworks.",
         "careerProgression": "Advanced from Software Intern to Software Development Engineer at Amazon Web Services within 7+ years of professional experience",
         "specializations": [
           "AI/ML Engineering and LLM Applications", 
@@ -207,27 +207,43 @@
         "period": "Oct 2025 - Present",
         "location": "Seattle, WA",
         "joinStory": {
-        "howIJoined": "Successfully secured a Software Development Engineer position at AWS through the competitive recruitment process, joining the AWS IoT Greengrass team to work on edge computing and IoT platform solutions.",
-        "initialExpectations": "Contribute to AWS IoT Greengrass platform development, leveraging AI/ML expertise and distributed systems knowledge to enhance edge computing capabilities and IoT device management solutions at global scale.",
-        "firstDayExperience": "Onboarding into AWS IoT Greengrass team, understanding the platform architecture, edge computing challenges, and the team's role in enabling seamless IoT device management and edge AI capabilities for AWS customers."
+        "howIJoined": "Successfully secured a Software Development Engineer position at AWS through the competitive recruitment process, joining a team that builds edge video storage and streaming for Amazon Just Walk Out store cameras.",
+        "initialExpectations": "Contribute to large-scale edge and cloud systems at AWS, leveraging AI/ML expertise and distributed systems knowledge.",
+        "firstDayExperience": "Onboarding into the team, learning how store cameras capture, store and upload video at the edge, and how that data flows into AWS services."
         },
         "keyProjects": [
         {
-            "projectName": "AWS IoT Greengrass Platform Development",
-            "situation": "Joining the AWS IoT Greengrass team to contribute to edge computing and IoT platform solutions that enable customers to run AWS services and custom logic on edge devices.",
-            "task": "Responsibilities and specific project details to be determined as onboarding progresses and team assignments are finalized.",
-            "action": "Currently in onboarding phase - specific technical contributions and project work to be updated as role responsibilities become clear.",
-            "result": "Role just started - outcomes and achievements to be documented as projects progress and deliverables are completed.",
-            "behavioralTags": ["aws_platform", "iot_systems", "edge_computing", "distributed_systems"]
+            "projectName": "On-Demand Video Upload Message Broker for Just Walk Out",
+            "situation": "Next-generation Just Walk Out store cameras needed a way to upload video to S3 on demand.",
+            "task": "Design a cost-efficient way to deliver on-demand upload requests to each store.",
+            "action": "Pioneered a message broker using per-store SQS queues instead of IoT MQTT, and used DynamoDB conditional writes to tackle a race condition.",
+            "result": "Cut per-request cost by 60% compared with IoT MQTT.",
+            "behavioralTags": ["aws_platform", "distributed_systems", "cost_optimization", "ownership"]
+        },
+        {
+            "projectName": "Edge Storage Overhaul for Multi-Modal Store Cameras",
+            "situation": "Edge storage for multi-modal store cameras used one pool of fixed 64 KB segments for every kind of sensor data.",
+            "task": "Reduce wasted on-device storage for sensor data.",
+            "action": "Overhauled the design, replacing the single pool with per-stream-type pools sized from an analysis of production chunk sizes.",
+            "result": "Reduced wasted on-device storage for sensor data by 85%.",
+            "behavioralTags": ["edge_computing", "data_driven", "performance_optimization"]
+        },
+        {
+            "projectName": "RAG Knowledge Base and Code-Review Agent",
+            "situation": "Engineers and AI agents needed reliable answers from 60+ code packages, specs and runbooks.",
+            "task": "Make that knowledge searchable by AI agents and improve code review.",
+            "action": "Established a RAG knowledge base over 60+ code packages, specs and runbooks, scored by an LLM-as-judge framework and served to AI agents via MCP; added a code-review agent.",
+            "result": "The code-review agent flags about 50 blocking issues per month at 75% precision.",
+            "behavioralTags": ["ai_engineering", "rag", "developer_productivity", "evaluation"]
         }
         ],
         "relationships": {
-        "teamDynamics": "Integrating with the AWS IoT Greengrass engineering team, collaborating with senior engineers, product managers, and cross-functional teams across AWS services.",
+        "teamDynamics": "Working with my AWS engineering team, collaborating with senior engineers, product managers, and cross-functional teams across AWS services.",
         "conflictResolution": "Building relationships and establishing communication patterns with new team members while learning AWS engineering culture and practices.",
-        "mentorship": "Learning from experienced AWS engineers about large-scale distributed systems, IoT platform architecture, and AWS engineering best practices while contributing AI/ML perspective to edge computing challenges."
+        "mentorship": "Learning from experienced AWS engineers about large-scale distributed systems and AWS engineering best practices while contributing an AI/ML perspective."
         },
-        "growthAtCompany": "Beginning journey at AWS to apply comprehensive AI/ML background, production system experience, and distributed computing knowledge to contribute to AWS IoT Greengrass platform development and edge computing innovations.",
-        "departureReason": "Current role - starting career at AWS with focus on IoT platform development and edge computing solutions."
+        "growthAtCompany": "Applying AI/ML background, production system experience and distributed computing knowledge at AWS: edge video systems for Just Walk Out, cost-saving cloud messaging, and AI tooling for engineers.",
+        "departureReason": "Current role."
       },
       {
         "company": "Cloudwick Technologies",
@@ -279,7 +295,7 @@
           "mentorship": "Sharing advanced knowledge in LLM fine-tuning, RAG architectures, and knowledge graph implementations with team members while continuously learning cutting-edge techniques in generative AI, multi-modal systems, and production ML deployment strategies from industry experts and research communities."
         },
         "growthAtCompany": "Successfully transitioned from traditional software engineering to advanced AI/ML engineering leadership, specializing in RAG systems, knowledge graphs, LLM fine-tuning, and production AI deployment. Gained comprehensive expertise in AWS AI/ML services including Bedrock, Neptune, SageMaker, and OpenSearch while developing domain knowledge in legal services and emergency services training applications. Advanced from contributor to technical lead responsible for end-to-end AI solution architecture and customer-facing AI product development.",
-        "departureReason": "Left to join Amazon Web Services as Software Development Engineer in the AWS IoT Greengrass team, leveraging comprehensive AI/ML expertise and production system experience to contribute to AWS's edge computing and IoT platform development."
+        "departureReason": "Left to join Amazon Web Services as a Software Development Engineer, leveraging AI/ML expertise and production system experience on large-scale edge and cloud systems."
       },
       {
         "company": "Paycom",
@@ -470,11 +486,11 @@
         "Collaborative Innovation: My experiences across different teams - from 4-intern collaborations at Paycom to cross-functional AI development at Cloudwick - have reinforced my belief that the best solutions emerge through collaborative brainstorming and diverse perspectives."
       ],
       "workPhilosophy": "My approach to work follows a systematic engineering methodology that has evolved throughout my career from college projects to enterprise systems. I begin by deeply understanding the problem requirements - not just the 'what' but the 'why' and 'who benefits.' This approach served me well from analyzing merge request quality issues at Paycom to designing knowledge-graph RAG systems at Cloudwick. I believe in writing detailed requirement specifications and collaborating with teams to brainstorm solutions, ensuring we get proper approval before implementation. My focus on building with complete security and quality has been consistent whether developing JARVISS multi-cloud security platform at Microland or productionizing PDF chatbots with citation grounding. I prioritize the quality of both the work process and the final product, understanding that shortcuts in either area ultimately compromise the value delivered to users.",
-      "decisionMaking": "My decision-making approach is contextual and collaborative, drawing on the diverse relationships I've built throughout my journey. For technical decisions, I leverage insights from mentors and senior engineers I've worked with across companies like Qubole, Cloudwick, and now AWS. For career decisions - such as choosing Rice University over immediate employment, or joining AWS over other opportunities - I seek input from friends, mentors, and family while also conducting thorough personal analysis. I evaluate the pros and cons of each option, consider long-term consequences, and assess alignment with my core values of public impact and continuous learning. My decision to transition from traditional software engineering to AI/ML, and later to join AWS IoT Greengrass, exemplifies this balanced approach of seeking guidance while making strategic choices based on careful evaluation of opportunities and personal growth potential."
+      "decisionMaking": "My decision-making approach is contextual and collaborative, drawing on the diverse relationships I've built throughout my journey. For technical decisions, I leverage insights from mentors and senior engineers I've worked with across companies like Qubole, Cloudwick, and now AWS. For career decisions - such as choosing Rice University over immediate employment, or joining AWS over other opportunities - I seek input from friends, mentors, and family while also conducting thorough personal analysis. I evaluate the pros and cons of each option, consider long-term consequences, and assess alignment with my core values of public impact and continuous learning. My decision to transition from traditional software engineering to AI/ML, and later to join AWS, exemplifies this balanced approach of seeking guidance while making strategic choices based on careful evaluation of opportunities and personal growth potential."
     },
     "futureAspirations": {
-      "careerGoals": "My 5-10 year vision is to evolve into a Technical Leader who successfully bridges technical excellence with team leadership. Starting from my current Software Development Engineer role at AWS IoT Greengrass, I aim to progress through Senior Software Engineer to ultimately become a Technical Leader who both leads engineering teams and remains deeply involved in hands-on technical work. This progression aligns with my journey from individual contributor roles to leading cross-functional AI/ML projects at Cloudwick, demonstrating my growing comfort with technical leadership responsibilities. I want to be the type of leader who can guide technical architecture decisions while mentoring the next generation of engineers, combining the strategic thinking I developed through enterprise projects with the deep technical expertise gained across blockchain, cloud platforms, and AI/ML systems.",
-      "skillDevelopment": "I am focused on three key areas of growth that will enable my technical leadership aspirations. First, I want to enhance my leadership capabilities by actually leading engineering teams in large-scale environments, building on my experience coordinating cross-functional teams during my Paycom internship and AI project leadership at Cloudwick. Second, I aim to improve my client communication and stakeholder management skills through direct interaction with customers, expanding beyond the technical domain expertise I demonstrated with fire department and legal services clients. Third, I will continue advancing my technical expertise, particularly in distributed systems, edge computing, and AI/ML applications - areas where my current AWS IoT Greengrass role provides excellent growth opportunities. This multi-faceted development approach ensures I can be an effective technical leader who understands both the technology and the business impact.",
+      "careerGoals": "My 5-10 year vision is to evolve into a Technical Leader who successfully bridges technical excellence with team leadership. Starting from my current Software Development Engineer role at AWS, I aim to progress through Senior Software Engineer to ultimately become a Technical Leader who both leads engineering teams and remains deeply involved in hands-on technical work. This progression aligns with my journey from individual contributor roles to leading cross-functional AI/ML projects at Cloudwick, demonstrating my growing comfort with technical leadership responsibilities. I want to be the type of leader who can guide technical architecture decisions while mentoring the next generation of engineers, combining the strategic thinking I developed through enterprise projects with the deep technical expertise gained across blockchain, cloud platforms, and AI/ML systems.",
+      "skillDevelopment": "I am focused on three key areas of growth that will enable my technical leadership aspirations. First, I want to enhance my leadership capabilities by actually leading engineering teams in large-scale environments, building on my experience coordinating cross-functional teams during my Paycom internship and AI project leadership at Cloudwick. Second, I aim to improve my client communication and stakeholder management skills through direct interaction with customers, expanding beyond the technical domain expertise I demonstrated with fire department and legal services clients. Third, I will continue advancing my technical expertise, particularly in distributed systems, edge computing, and AI/ML applications - areas where my current AWS role provides excellent growth opportunities. This multi-faceted development approach ensures I can be an effective technical leader who understands both the technology and the business impact.",
       "impact": "The legacy I want to create centers on delivering valuable technological solutions that make a meaningful difference in people's lives. This vision has remained consistent throughout my journey - from developing blockchain privacy solutions for secure communication, to creating cloud security platforms that protect enterprise data, to building AI-powered training systems for emergency responders. At AWS, I want to contribute to IoT and edge computing solutions that enable smarter cities, more efficient industrial processes, and better-connected communities. Long-term, I envision leading teams that build platforms and tools used by millions of people globally, creating technology that not only solves current problems but anticipates future needs. My ultimate goal is to be remembered as someone who helped bridge the gap between cutting-edge technology and practical, accessible solutions that genuinely improve how people work, learn, and live. Whether through AI-powered education systems, secure communication platforms, or intelligent IoT ecosystems, I want my career to reflect a consistent commitment to technology that serves humanity."
     }
   }

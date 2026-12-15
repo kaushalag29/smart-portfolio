@@ -146,6 +146,18 @@
   ],
   "projects": [
     {
+      "name": "Agentic Coach Builder",
+      "description": "Built a local-first agent platform that turns YouTube, web and PDF sources into AI coaches for Claude Code, served by an MCP server with 10+ tools and Obsidian-graph memory; ingested ~700 YC talks for under $1 in LLM cost. Validated every LLM-extracted quote against its source in code; gated releases on nDCG@10, recall, MRR and 600+ tests.",
+      "technologies": ["Python", "MCP", "Claude Code", "RAG", "LLM evaluation", "Obsidian"],
+      "link": "https://github.com/kaushalag29/Agentic-Coach-Builder"
+    },
+    {
+      "name": "AI Video Dubber Studio",
+      "description": "Created a Python desktop app that dubs TV series, movies and educational videos from their subtitles, combining Gemini translation, 6 open-source voice-cloning TTS models, FFmpeg and the open-source Vocal-Remover project. Reduced dubbing fees to zero with local models; grew a YouTube channel of English-dubbed trailers to 275K views.",
+      "technologies": ["Python", "Tkinter", "Gemini", "TTS", "Voice cloning", "FFmpeg"],
+      "link": "https://github.com/kaushalag29/AI-Video-Dubber-Studio"
+    },
+    {
       "name": "Multimodal & Multilingual Retrieval System",
       "description": "Built an image retrieval system supporting image/text/audio queries; indexed >1M image vectors and achieved ~0.35s latency for top-1k results; enabled >100 languages for queries.",
       "technologies": ["Python", "FAISS", "SigLIP", "Embeddings", "Retrieval"],

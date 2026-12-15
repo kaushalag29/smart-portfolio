@@ -1,43 +1,42 @@
-import { createClient } from '@supabase/supabase-js';
-import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
-import { GeminiEmbeddings1536 } from "./geminiEmbeddings";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SupabaseVectorStore } from "@langchain/community/vectorstores/supabase";
+import { getEmbeddings } from "./ai";
 
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
-  throw new Error(
-    "Please set SUPABASE_URL and SUPABASE_ANON_KEY environment variables.",
-  );
+export const DOCUMENTS_TABLE = "documents";
+
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set`);
+  return value;
 }
 
-if (!process.env.GOOGLE_API_KEY) {
-  throw new Error(
-    "Please set GOOGLE_API_KEY environment variable.",
-  );
+// Read-only client for the website. The publishable key (sb_publishable_...)
+// acts as the anon role, which row-level security on `documents` limits to
+// SELECT: it cannot insert, update or delete.
+let readClient: SupabaseClient | null = null;
+export function getReadClient(): SupabaseClient {
+  if (!readClient) {
+    readClient = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_PUBLISHABLE_KEY"), {
+      auth: { persistSession: false },
+    });
+  }
+  return readClient;
 }
 
-const client = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_ANON_KEY
-);
+// Write client for the ingestion script only. The secret key (sb_secret_...)
+// acts as the service_role and bypasses row-level security, so it must stay in
+// .env.local and never go to Vercel. Supabase rejects it from a browser.
+export function getAdminClient(): SupabaseClient {
+  return createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SECRET_KEY"), {
+    auth: { persistSession: false },
+  });
+}
 
-// Function to get a vector store instance from an existing index
 export async function getVectorStore() {
-  return new SupabaseVectorStore(
-    // Use custom 1536-dimension Gemini embeddings to stay within common pgvector index limits
-    new GeminiEmbeddings1536({
-      apiKey: process.env.GOOGLE_API_KEY,
-      model: "gemini-embedding-001",
-    }),
-    {
-      client,
-      tableName: 'documents',
-      queryName: 'match_documents',
-      filter: {},
-    }
-  );
-}
-
-// Function to get a reference to the embeddings collection
-export async function getEmbeddingsCollection() {
-  return client.from('documents');
+  return new SupabaseVectorStore(getEmbeddings(), {
+    client: getReadClient(),
+    tableName: DOCUMENTS_TABLE,
+    queryName: "match_documents",
+    filter: {},
+  });
 }
