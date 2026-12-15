@@ -120,40 +120,69 @@ const GitHubStats: React.FC = () => {
         <h3 className="text-base font-semibold text-transparent bg-clip-text bg-gradient-to-r from-green-600 via-blue-600 to-purple-600 dark:from-green-400 dark:via-blue-400 dark:to-purple-400 mb-3">
           Most Used Languages
         </h3>
-        {/* Desktop View: Pie Chart */}
-        <div className="hidden md:block h-[260px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={languages}
-                cx="50%"
-                cy="50%"
-                labelLine={false}
-                outerRadius={60}
-                fill="#8884d8"
-                dataKey="value"
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-              >
-                {languages.map((entry, index) => (
-                  <Cell 
-                    key={`cell-${index}`} 
-                    fill={COLORS[index % COLORS.length]}
-                  />
-                ))}
-              </Pie>
-              <Tooltip 
-                contentStyle={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)',
-                  borderRadius: '8px',
-                  color: '#1f2937',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                  fontSize: '14px',
-                  fontWeight: '500'
-                }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+        {/* Desktop View: donut chart with a legend. Labels sit in the legend, not
+            around the chart, so names are never cut off; when the card is narrow
+            (e.g. with the chat panel open) the legend wraps below the chart. */}
+        <div className="hidden md:flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+          <div className="h-[128px] w-[128px] flex-shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={languages}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={34}
+                  outerRadius={60}
+                  paddingAngle={2}
+                  stroke="none"
+                  dataKey="value"
+                  nameKey="name"
+                  isAnimationActive={false}
+                >
+                  {languages.map((entry, index) => (
+                    <Cell 
+                      key={`cell-${index}`} 
+                      fill={COLORS[index % COLORS.length]}
+                    />
+                  ))}
+                </Pie>
+                <Tooltip 
+                  formatter={(value: number, name: string) => {
+                    const total = languages.reduce((sum, l) => sum + l.value, 0);
+                    return [`${((value / total) * 100).toFixed(0)}%`, name];
+                  }}
+                  contentStyle={{
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    border: '1px solid rgba(0, 0, 0, 0.1)',
+                    borderRadius: '8px',
+                    color: '#1f2937',
+                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                    fontSize: '14px',
+                    fontWeight: '500'
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="flex-1 min-w-[150px] space-y-2">
+            {languages.map((lang, index) => {
+              const total = languages.reduce((sum, l) => sum + l.value, 0);
+              return (
+                <li key={lang.name} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="w-3 h-3 rounded-sm flex-shrink-0"
+                      style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                    />
+                    <span className="whitespace-nowrap text-gray-900 dark:text-gray-200">{lang.name}</span>
+                  </span>
+                  <span className="flex-shrink-0 font-semibold text-gray-600 dark:text-gray-400">
+                    {((lang.value / total) * 100).toFixed(0)}%
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
         {/* Mobile View: Horizontal Bar Chart */}
         <div className="md:hidden space-y-2.5">

@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { NextUIProvider } from "@/components/NextUIProvider";
 import { ChatProvider } from "@/contexts/ChatContext";
+import ChatLayoutShell from "@/components/ChatLayoutShell";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -32,13 +33,13 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <NextUIProvider>
             <ChatProvider>
-              <div className="min-h-screen bg-background text-foreground">
+              <ChatLayoutShell>
                 <Navbar />
                 <main className="py-8 px-4 md:px-6 mx-auto max-w-7xl">
                   {children}
                 </main>
                 <Footer />
-              </div>
+              </ChatLayoutShell>
             </ChatProvider>
           </NextUIProvider>
         </ThemeProvider>

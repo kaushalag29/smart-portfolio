@@ -241,7 +241,15 @@ export default function AIChatBoxImproved({ open, onClose }: AIChatBoxProps) {
     if (open) {
       textareaRef.current?.focus();
       
-      // Prevent body scroll on mobile when chat is open
+      // On small screens the chat covers the page, so stop the page behind it
+      // from scrolling. On large screens it's a side panel and the page stays
+      // scrollable.
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        setTimeout(() => {
+          scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+        }, 100);
+        return;
+      }
       const originalOverflow = document.body.style.overflow;
       const originalPosition = document.body.style.position;
       document.body.style.overflow = 'hidden';
@@ -366,18 +374,20 @@ export default function AIChatBoxImproved({ open, onClose }: AIChatBoxProps) {
       {/* Backdrop overlay for mobile - Highest z-index to cover everything */}
       {open && (
         <div 
-          className="fixed inset-0 bg-black/60 z-[9998] md:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/60 z-[9998] lg:hidden backdrop-blur-sm"
           onClick={onClose}
         />
       )}
       
       <div
         className={cn(
-          "fixed bottom-0 right-0 md:bottom-16 md:right-4 w-full md:w-full md:max-w-[500px] md:p-4 xl:right-22 z-[9999]",
+          // Small screens: full-screen sheet. Large screens: a side panel on the
+          // right; ChatLayoutShell pads the page so nothing is covered.
+          "fixed inset-0 z-[9999] lg:left-auto lg:w-[420px]",
           open ? "block" : "hidden",
         )}
       >
-        <div className="flex h-screen md:h-[600px] flex-col border-0 md:border bg-background shadow-xl md:rounded-lg overflow-hidden relative">
+        <div className="flex h-[100dvh] flex-col border-0 lg:border-l border-gray-200 dark:border-gray-700 bg-background shadow-xl overflow-hidden relative">
         {/* Header */}
         <div className="flex items-center justify-between bg-gradient-to-r from-purple-600 to-blue-500 p-4">
           <div className="flex items-center gap-2">
@@ -567,7 +577,7 @@ export default function AIChatBoxImproved({ open, onClose }: AIChatBoxProps) {
         </form>
 
         {/* Floating Close Button for Mobile - Bottom Center */}
-        <div className="md:hidden pb-safe">
+        <div className="lg:hidden pb-safe">
           <button
             onClick={onClose}
             className="w-full py-3 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 
