@@ -24,13 +24,13 @@ const HomePage: React.FC = () => {
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
         {/* Left Column - Personal Projects + Github Featured Projects */}
-        <div className="lg:col-span-3 space-y-3">
+        <div className="lg:col-span-3 space-y-3 lg:flex lg:flex-col lg:[&>*:last-child]:flex-1">
           <PersonalProjects />
           <FeaturedProjects />
         </div>
 
         {/* Right Column - Technologies Stack + Hobbies + Languages */}
-        <div className="lg:col-span-2 space-y-3">
+        <div className="lg:col-span-2 space-y-3 lg:flex lg:flex-col lg:[&>*:last-child]:flex-1">
           <Technologies />
           <Hobbies />
           <Languages />
